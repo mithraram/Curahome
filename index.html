@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curahome — See a doctor from where you are</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14262B;
+    --paper:#EFF3F0;
+    --paper-deep:#E4EAE4;
+    --primary:#1F4E45;
+    --primary-light:#2F6B5E;
+    --coral:#FF7A59;
+    --amber:#E8B34C;
+    --muted:#5C6F6A;
+    --white:#FFFFFF;
+    --line: rgba(20,38,43,0.12);
+    --shadow: 0 12px 30px rgba(20,38,43,0.10);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; letter-spacing:0.02em; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; cursor:pointer; border:none; background:none; }
+  ::selection{ background:var(--coral); color:var(--white); }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky; top:0; z-index:100;
+    background:rgba(239,243,239,0.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-wrap{
+    max-width:1180px; margin:0 auto; padding:18px 28px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Fraunces', serif; font-weight:600; font-size:1.25rem;
+  }
+  .logo-mark{
+    width:30px; height:30px; position:relative;
+  }
+  .logo-mark svg{ width:100%; height:100%; }
+  nav.links{
+    display:flex; gap:2px; position:relative;
+    background:var(--white); border:1px solid var(--line);
+    border-radius:100px; padding:4px;
+  }
+  nav.links button{
+    position:relative; z-index:2;
+    padding:9px 18px; font-size:0.88rem; font-weight:500;
+    color:var(--muted); border-radius:100px;
+    transition:color .25s ease;
+  }
+  nav.links button.active{ color:var(--white); }
+  .nav-pill{
+    position:absolute; top:4px; left:4px; height:calc(100% - 8px);
+    background:var(--primary); border-radius:100px; z-index:1;
+    transition:transform .35s cubic-bezier(.65,0,.35,1), width .35s cubic-bezier(.65,0,.35,1);
+  }
+  .cta-small{
+    padding:10px 20px; background:var(--coral); color:var(--white);
+    border-radius:100px; font-size:0.86rem; font-weight:600;
+    box-shadow:0 6px 16px rgba(255,122,89,0.35);
+    transition:transform .2s ease;
+    white-space:nowrap;
+  }
+  .cta-small:hover{ transform:translateY(-1px); }
+  @media (max-width:860px){
+    nav.links{ display:none; }
+    .nav-wrap{ padding:14px 20px; }
+  }
+
+  /* ---------- PAGES ---------- */
+  .page{ display:none; animation:fadeIn .45s ease; }
+  .page.active{ display:block; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  section{ max-width:1180px; margin:0 auto; padding:80px 28px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:0.74rem;
+    letter-spacing:0.12em; text-transform:uppercase; color:var(--primary-light);
+    display:flex; align-items:center; gap:8px; margin-bottom:18px;
+  }
+  .dot{ width:7px; height:7px; border-radius:50%; background:var(--coral); }
+  .dot.pulse{ animation:pulseDot 1.8s infinite; }
+  @keyframes pulseDot{
+    0%{ box-shadow:0 0 0 0 rgba(255,122,89,0.55); }
+    70%{ box-shadow:0 0 0 8px rgba(255,122,89,0); }
+    100%{ box-shadow:0 0 0 0 rgba(255,122,89,0); }
+  }
+
+  /* ---------- HOME HERO ---------- */
+  .hero{
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:60px;
+    align-items:center; padding-top:64px;
+  }
+  .hero h1{ font-size:3.4rem; line-height:1.06; margin-bottom:22px; }
+  .hero h1 em{ font-style:italic; color:var(--primary); }
+  .hero p.lead{ font-size:1.08rem; color:var(--muted); max-width:480px; line-height:1.6; margin-bottom:32px; }
+  .hero-ctas{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .btn-primary{
+    padding:15px 28px; background:var(--ink); color:var(--white);
+    border-radius:100px; font-weight:600; font-size:0.95rem;
+    transition:transform .2s ease, background .2s ease;
+  }
+  .btn-primary:hover{ transform:translateY(-2px); background:var(--primary); }
+  .btn-ghost{
+    padding:15px 20px; color:var(--ink); font-weight:600; font-size:0.95rem;
+    border-bottom:1px solid var(--ink);
+  }
+
+  /* vitals pulse line — signature element */
+  .pulse-strip{ width:100%; height:64px; margin-top:44px; opacity:0.85; }
+  .pulse-strip path{
+    fill:none; stroke:var(--primary); stroke-width:2;
+    stroke-dasharray:1400; stroke-dashoffset:1400;
+    animation:draw 3.2s ease forwards infinite;
+  }
+  @keyframes draw{
+    0%{ stroke-dashoffset:1400; }
+    60%{ stroke-dashoffset:0; }
+    100%{ stroke-dashoffset:-1400; }
+  }
+
+  .hero-card{
+    background:var(--white); border-radius:24px; border:1px solid var(--line);
+    box-shadow:var(--shadow); padding:26px; position:relative;
+  }
+  .hero-card-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+  .avail-badge{
+    display:flex; align-items:center; gap:7px; font-size:0.78rem; font-weight:600;
+    color:var(--primary-light); background:#E4F1EA; padding:6px 12px; border-radius:100px;
+  }
+  .doc-row{
+    display:flex; gap:14px; align-items:center; padding:14px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .doc-row:last-child{ border-bottom:none; }
+  .avatar{
+    width:46px; height:46px; border-radius:14px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--white); font-family:'Fraunces',serif; font-weight:600; font-size:1rem;
+  }
+  .doc-meta{ flex:1; }
+  .doc-meta .name{ font-weight:600; font-size:0.95rem; }
+  .doc-meta .spec{ font-size:0.8rem; color:var(--muted); }
+  .status-dot{ width:8px; height:8px; border-radius:50%; }
+  .status-dot.on{ background:#3FA173; }
+  .status-dot.off{ background:#C7CDC9; }
+
+  /* ---------- SECTION HEADS ---------- */
+  .section-head{ max-width:620px; margin-bottom:52px; }
+  .section-head h2{ font-size:2.2rem; line-height:1.15; margin-bottom:14px; }
+  .section-head p{ color:var(--muted); font-size:1.02rem; line-height:1.6; }
+
+  /* ---------- FIND A DOCTOR ---------- */
+  .filters{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:36px; }
+  .chip{
+    padding:9px 16px; border:1px solid var(--line); border-radius:100px;
+    font-size:0.85rem; font-weight:500; color:var(--muted); background:var(--white);
+    transition:all .2s ease;
+  }
+  .chip.active{ background:var(--ink); color:var(--white); border-color:var(--ink); }
+
+  .doctor-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:22px; }
+  .doctor-card{
+    background:var(--white); border:1px solid var(--line); border-radius:20px;
+    padding:24px; display:flex; flex-direction:column; gap:16px;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .doctor-card:hover{ transform:translateY(-4px); box-shadow:var(--shadow); }
+  .doctor-card .top{ display:flex; gap:14px; align-items:center; }
+  .doctor-card .avatar{ width:54px; height:54px; font-size:1.15rem; border-radius:16px; }
+  .doctor-card .name{ font-weight:600; font-size:1.02rem; }
+  .doctor-card .spec{ font-size:0.83rem; color:var(--muted); }
+  .doctor-card .stats{
+    display:flex; justify-content:space-between; font-size:0.8rem;
+    color:var(--muted); border-top:1px solid var(--line); padding-top:14px;
+  }
+  .doctor-card .stats b{ color:var(--ink); font-family:'IBM Plex Mono', monospace; font-weight:500;}
+  .book-btn{
+    padding:11px; border-radius:12px; background:var(--paper-deep);
+    font-weight:600; font-size:0.85rem; text-align:center;
+    transition:background .2s ease, color .2s ease;
+  }
+  .book-btn.live{ background:var(--coral); color:var(--white); }
+  .book-btn:hover{ background:var(--ink); color:var(--white); }
+
+  /* ---------- HOW IT WORKS ---------- */
+  .steps{ display:grid; grid-template-columns:repeat(5,1fr); gap:0; position:relative; }
+  .steps::before{
+    content:''; position:absolute; top:26px; left:5%; right:5%; height:1px;
+    background:repeating-linear-gradient(to right, var(--line) 0 6px, transparent 6px 12px);
+  }
+  .step{ padding:0 14px 0 0; position:relative; }
+  .step .mark{
+    width:52px; height:52px; border-radius:50%; background:var(--white);
+    border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace; font-size:0.85rem; color:var(--primary);
+    margin-bottom:20px; position:relative; z-index:2;
+  }
+  .step h3{ font-size:1.02rem; margin-bottom:8px; font-weight:600; font-family:'Inter'; }
+  .step p{ font-size:0.85rem; color:var(--muted); line-height:1.55; }
+  @media (max-width:960px){
+    .steps{ grid-template-columns:1fr 1fr; gap:32px 20px; }
+    .steps::before{ display:none; }
+  }
+
+  /* ---------- CONSULT ROOM ---------- */
+  .consult-layout{ display:grid; grid-template-columns:1.5fr 1fr; gap:24px; align-items:start; }
+  .call-window{
+    background:var(--ink); border-radius:24px; overflow:hidden; aspect-ratio:16/10;
+    position:relative; display:flex; align-items:center; justify-content:center;
+  }
+  .call-window .doc-video{
+    width:100%; height:100%; background:linear-gradient(160deg, var(--primary), #0F2B25);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--white);
+  }
+  .call-window .doc-video .big-avatar{
+    width:88px; height:88px; border-radius:50%; background:var(--amber);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-weight:600; font-size:2rem; color:var(--ink); margin-bottom:14px;
+  }
+  .call-window .self-view{
+    position:absolute; bottom:18px; right:18px; width:110px; height:78px;
+    background:#3A5750; border-radius:12px; border:2px solid rgba(255,255,255,0.25);
+    display:flex; align-items:center; justify-content:center; color:var(--white);
+    font-family:'IBM Plex Mono', monospace; font-size:0.7rem;
+  }
+  .call-window .timer{
+    position:absolute; top:18px; left:18px; background:rgba(0,0,0,0.35); color:var(--white);
+    padding:6px 12px; border-radius:100px; font-family:'IBM Plex Mono', monospace; font-size:0.78rem;
+    display:flex; align-items:center; gap:7px;
+  }
+  .call-controls{ display:flex; gap:12px; justify-content:center; margin-top:20px; }
+  .call-controls button{
+    width:48px; height:48px; border-radius:50%; background:var(--white); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:1.1rem;
+    transition:transform .2s ease;
+  }
+  .call-controls button:hover{ transform:translateY(-2px); }
+  .call-controls button.end{ background:var(--coral); color:var(--white); }
+
+  .side-panel{
+    background:var(--white); border:1px solid var(--line); border-radius:20px; padding:22px;
+  }
+  .side-tabs{ display:flex; gap:6px; margin-bottom:18px; }
+  .side-tabs span{
+    font-size:0.78rem; font-weight:600; color:var(--muted); padding:6px 12px;
+    border-radius:100px; background:var(--paper);
+  }
+  .side-tabs span.on{ background:var(--ink); color:var(--white); }
+  .rx-line{
+    display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px dashed var(--line);
+    font-size:0.87rem;
+  }
+  .rx-line:last-child{ border-bottom:none; }
+  .rx-line .drug{ font-weight:600; }
+  .rx-line .dose{ color:var(--muted); font-family:'IBM Plex Mono', monospace; font-size:0.78rem; }
+  .send-rx{
+    margin-top:18px; width:100%; padding:13px; background:var(--primary); color:var(--white);
+    border-radius:12px; font-weight:600; font-size:0.87rem;
+  }
+
+  /* ---------- PHARMACY ---------- */
+  .pharmacy-list{ display:flex; flex-direction:column; gap:14px; }
+  .pharmacy-row{
+    display:grid; grid-template-columns:auto 1fr auto auto; gap:20px; align-items:center;
+    background:var(--white); border:1px solid var(--line); border-radius:16px; padding:18px 22px;
+  }
+  .ph-icon{
+    width:44px; height:44px; border-radius:12px; background:var(--paper-deep);
+    display:flex; align-items:center; justify-content:center; font-size:1.2rem;
+  }
+  .ph-name{ font-weight:600; font-size:0.95rem; }
+  .ph-dist{ font-size:0.8rem; color:var(--muted); }
+  .stock{ font-size:0.78rem; font-weight:600; padding:5px 10px; border-radius:100px; }
+  .stock.in{ background:#E4F1EA; color:var(--primary-light); }
+  .stock.low{ background:#FBEFDD; color:#A8761F; }
+  .order-btn{ padding:10px 18px; background:var(--ink); color:var(--white); border-radius:10px; font-size:0.83rem; font-weight:600; }
+
+  /* ---------- ABOUT ---------- */
+  .trust-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:8px; }
+  .trust-card{
+    background:var(--white); border:1px solid var(--line); border-radius:18px; padding:26px;
+  }
+  .trust-card .num{ font-family:'Fraunces', serif; font-size:2rem; color:var(--primary); margin-bottom:6px; }
+  .trust-card p{ font-size:0.85rem; color:var(--muted); line-height:1.5; }
+
+  footer{
+    border-top:1px solid var(--line); padding:36px 28px; text-align:center;
+    color:var(--muted); font-size:0.82rem; margin-top:40px;
+  }
+
+  @media (max-width:960px){
+    .hero{ grid-template-columns:1fr; }
+    .hero h1{ font-size:2.4rem; }
+    .doctor-grid{ grid-template-columns:1fr 1fr; }
+    .consult-layout{ grid-template-columns:1fr; }
+    .trust-grid{ grid-template-columns:1fr; }
+  }
+  @media (max-width:600px){
+    .doctor-grid{ grid-template-columns:1fr; }
+    .pharmacy-row{ grid-template-columns:1fr; text-align:left; gap:10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <div class="logo">
+      <span class="logo-mark">
+        <svg viewBox="0 0 30 30"><path d="M2 15 H9 L12 6 L17 24 L20 15 H28" fill="none" stroke="#1F4E45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      Curahome
+    </div>
+    <nav class="links" id="navLinks">
+      <div class="nav-pill" id="navPill"></div>
+      <button data-target="home" class="active">Home</button>
+      <button data-target="doctors">Find a Doctor</button>
+      <button data-target="how">How It Works</button>
+      <button data-target="consult">Consult Room</button>
+      <button data-target="pharmacy">Pharmacy</button>
+      <button data-target="about">About</button>
+    </nav>
+    <button class="cta-small" onclick="goTo('doctors')">Consult Now</button>
+  </div>
+</header>
+
+<!-- ================= HOME ================= -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div>
+      <div class="eyebrow"><span class="dot pulse"></span> 214 doctors online right now</div>
+      <h1>Fever at 9pm shouldn't mean<br><em>a trip to the hospital.</em></h1>
+      <p class="lead">See a doctor by video the moment one is free, get a prescription written in front of you, and have the medicine on its way from the pharmacy down the road — all before your tea gets cold.</p>
+      <div class="hero-ctas">
+        <button class="btn-primary" onclick="goTo('doctors')">Talk to a doctor now</button>
+        <button class="btn-ghost" onclick="goTo('how')">See how it works</button>
+      </div>
+      <svg class="pulse-strip" viewBox="0 0 700 64" preserveAspectRatio="none">
+        <path d="M0 32 L120 32 L145 8 L170 56 L195 32 L320 32 L345 14 L370 50 L395 32 L700 32"/>
+      </svg>
+    </div>
+    <div class="hero-card">
+      <div class="hero-card-top">
+        <div class="display" style="font-size:1rem;">Available now</div>
+        <div class="avail-badge"><span class="dot pulse" style="background:#3FA173;"></span> Live</div>
+      </div>
+      <div class="doc-row">
+        <div class="avatar" style="background:#1F4E45;">RM</div>
+        <div class="doc-meta"><div class="name">Dr. Reva Menon</div><div class="spec">General Physician · 4.9★</div></div>
+        <span class="status-dot on"></span>
+      </div>
+      <div class="doc-row">
+        <div class="avatar" style="background:#E8B34C;">AS</div>
+        <div class="doc-meta"><div class="name">Dr. Arjun Shetty</div><div class="spec">Fever &amp; Infection · 4.8★</div></div>
+        <span class="status-dot on"></span>
+      </div>
+      <div class="doc-row">
+        <div class="avatar" style="background:#8A6FB0;">NK</div>
+        <div class="doc-meta"><div class="name">Dr. Nisha Kapoor</div><div class="spec">Pediatrics · 4.9★</div></div>
+        <span class="status-dot off"></span>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0;">
+    <div class="trust-grid">
+      <div class="trust-card"><div class="num mono">&lt;3 min</div><p>Typical wait before a general physician picks up your call.</p></div>
+      <div class="trust-card"><div class="num mono">100%</div><p>Of doctors are verified against their medical council registration before they go live on Curahome.</p></div>
+      <div class="trust-card"><div class="num mono">24/7</div><p>Someone is always online for fever, cold, stomach upset, and other everyday concerns.</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= FIND A DOCTOR ================= -->
+<div class="page" id="page-doctors">
+  <section>
+    <div class="section-head">
+      <div class="eyebrow"><span class="dot"></span> Find a doctor</div>
+      <h2>Pick who you'd like to see, not just whoever's next.</h2>
+      <p>Filter by what's bothering you, and we'll show who's free to talk right now.</p>
+    </div>
+    <div class="filters">
+      <span class="chip active">All</span>
+      <span class="chip">Fever &amp; Infection</span>
+      <span class="chip">General Physician</span>
+      <span class="chip">Pediatrics</span>
+      <span class="chip">Skin</span>
+      <span class="chip">Women's Health</span>
+    </div>
+    <div class="doctor-grid" id="doctorGrid"></div>
+  </section>
+</div>
+
+<!-- ================= HOW IT WORKS ================= -->
+<div class="page" id="page-how">
+  <section>
+    <div class="section-head">
+      <div class="eyebrow"><span class="dot"></span> How it works</div>
+      <h2>Five steps, no waiting room.</h2>
+      <p>From feeling unwell to medicine at your door, without leaving the house.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="mark">01</div><h3>Say what's wrong</h3><p>Pick a symptom or specialty — fever, cough, rash — and we match you to the right kind of doctor.</p></div>
+      <div class="step"><div class="mark">02</div><h3>Choose who's free</h3><p>See real doctors, online right now, with their rating and consultation fee upfront.</p></div>
+      <div class="step"><div class="mark">03</div><h3>Pay &amp; connect</h3><p>Pay securely, then get dropped straight into a video call — no forms in a waiting room.</p></div>
+      <div class="step"><div class="mark">04</div><h3>Get examined</h3><p>Talk through your symptoms on camera; show a rash, a report, or how you're breathing.</p></div>
+      <div class="step"><div class="mark">05</div><h3>Prescription to pharmacy</h3><p>Your prescription lands in your account and can be sent straight to a nearby pharmacy for delivery.</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= CONSULT ROOM ================= -->
+<div class="page" id="page-consult">
+  <section>
+    <div class="section-head">
+      <div class="eyebrow"><span class="dot pulse"></span> Live consultation</div>
+      <h2>Consulting <span id="consultDocName">Dr. Reva Menon</span></h2>
+      <p>This is what your appointment room looks like once the doctor picks up.</p>
+    </div>
+    <div class="consult-layout">
+      <div>
+        <div class="call-window">
+          <div class="timer"><span class="dot pulse"></span> 04:12</div>
+          <div class="doc-video">
+            <div class="big-avatar" id="consultAvatar">RM</div>
+            <div style="font-family:'Fraunces',serif; font-size:1.1rem;" id="consultDocName2">Dr. Reva Menon</div>
+            <div class="mono" style="font-size:0.75rem; opacity:0.7; margin-top:4px;">General Physician</div>
+          </div>
+          <div class="self-view">You</div>
+        </div>
+        <div class="call-controls">
+          <button title="Mute">🎙️</button>
+          <button title="Camera">🎥</button>
+          <button title="Notes">📝</button>
+          <button class="end" title="End call">✕</button>
+        </div>
+      </div>
+      <div class="side-panel">
+        <div class="side-tabs"><span class="on">Prescription</span><span>Chat</span><span>Notes</span></div>
+        <div class="rx-line"><div><div class="drug">Paracetamol 650mg</div></div><div class="dose">1-0-1, after food · 3 days</div></div>
+        <div class="rx-line"><div><div class="drug">ORS Sachets</div></div><div class="dose">As needed · fluids</div></div>
+        <div class="rx-line"><div><div class="drug">Cetirizine 10mg</div></div><div class="dose">0-0-1, at night · 3 days</div></div>
+        <button class="send-rx" onclick="goTo('pharmacy')">Send to nearby pharmacy →</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= PHARMACY ================= -->
+<div class="page" id="page-pharmacy">
+  <section>
+    <div class="section-head">
+      <div class="eyebrow"><span class="dot"></span> Pharmacy</div>
+      <h2>Your prescription, already on its way.</h2>
+      <p>We send today's prescription to the pharmacies nearest you that have it in stock.</p>
+    </div>
+    <div class="pharmacy-list">
+      <div class="pharmacy-row">
+        <div class="ph-icon">🏥</div>
+        <div><div class="ph-name">Amrit Medical Store</div><div class="ph-dist">0.6 km away · open now</div></div>
+        <span class="stock in">In stock</span>
+        <button class="order-btn">Order · delivered in 25 min</button>
+      </div>
+      <div class="pharmacy-row">
+        <div class="ph-icon">🏥</div>
+        <div><div class="ph-name">Sri Sai Pharmacy</div><div class="ph-dist">1.1 km away · open now</div></div>
+        <span class="stock in">In stock</span>
+        <button class="order-btn">Order · delivered in 40 min</button>
+      </div>
+      <div class="pharmacy-row">
+        <div class="ph-icon">🏥</div>
+        <div><div class="ph-name">Wellness Chemists</div><div class="ph-dist">1.8 km away · open now</div></div>
+        <span class="stock low">Low stock</span>
+        <button class="order-btn">Order · delivered in 55 min</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= ABOUT ================= -->
+<div class="page" id="page-about">
+  <section>
+    <div class="section-head">
+      <div class="eyebrow"><span class="dot"></span> About Curahome</div>
+      <h2>Built for the fever at 9pm, not the emergency at 2am.</h2>
+      <p>Curahome is meant for everyday, non-emergency care — colds, fevers, rashes, follow-ups — the visits that fill up hospital queues but don't need a hospital. For anything serious, please go to the nearest emergency room.</p>
+    </div>
+    <div class="trust-grid">
+      <div class="trust-card"><div class="num mono">Verified</div><p>Every doctor's medical council registration is checked before they can go live.</p></div>
+      <div class="trust-card"><div class="num mono">Private</div><p>Consultations and prescriptions are encrypted and visible only to you and your doctor.</p></div>
+      <div class="trust-card"><div class="num mono">Local</div><p>Medicine orders route to real pharmacies near you, not a faceless warehouse.</p></div>
+    </div>
+  </section>
+</div>
+
+<footer>Curahome — a home for the visits that don't need a hospital.</footer>
+
+<script>
+  const doctors = [
+    {name:"Dr. Reva Menon", spec:"General Physician", fee:199, rating:4.9, live:true, initials:"RM", color:"#1F4E45"},
+    {name:"Dr. Arjun Shetty", spec:"Fever & Infection", fee:249, rating:4.8, live:true, initials:"AS", color:"#E8B34C"},
+    {name:"Dr. Nisha Kapoor", spec:"Pediatrics", fee:299, rating:4.9, live:false, initials:"NK", color:"#8A6FB0"},
+    {name:"Dr. Farhan Ali", spec:"General Physician", fee:179, rating:4.7, live:true, initials:"FA", color:"#3D7A6C"},
+    {name:"Dr. Priya Das", spec:"Skin & Allergy", fee:279, rating:4.8, live:false, initials:"PD", color:"#C97A56"},
+    {name:"Dr. Karthik Iyer", spec:"General Physician", fee:189, rating:4.6, live:true, initials:"KI", color:"#2F6B5E"},
+  ];
+
+  const grid = document.getElementById('doctorGrid');
+  doctors.forEach(d=>{
+    const card = document.createElement('div');
+    card.className = 'doctor-card';
+    card.innerHTML = `
+      <div class="top">
+        <div class="avatar" style="background:${d.color};">${d.initials}</div>
+        <div>
+          <div class="name">${d.name}</div>
+          <div class="spec">${d.spec}</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div>Fee <b>₹${d.fee}</b></div>
+        <div>Rating <b>${d.rating}★</b></div>
+        <div>${d.live ? '<b style="color:#3FA173;">● Live</b>' : '<b style="color:#C7CDC9;">● Offline</b>'}</div>
+      </div>
+      <div class="book-btn ${d.live ? 'live' : ''}" data-doc='${JSON.stringify(d)}'>${d.live ? 'Consult now' : 'Notify when free'}</div>
+    `;
+    grid.appendChild(card);
+    card.querySelector('.book-btn').addEventListener('click', (e)=>{
+      if(!d.live) return;
+      document.getElementById('consultDocName').textContent = d.name;
+      document.getElementById('consultDocName2').textContent = d.name;
+      document.getElementById('consultAvatar').textContent = d.initials;
+      document.getElementById('consultAvatar').style.background = d.color;
+      goTo('consult');
+    });
+  });
+
+  const navButtons = document.querySelectorAll('nav.links button');
+  const pill = document.getElementById('navPill');
+
+  function positionPill(btn){
+    pill.style.width = btn.offsetWidth + 'px';
+    pill.style.transform = `translateX(${btn.offsetLeft - 4}px)`;
+  }
+
+  function goTo(target){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-' + target).classList.add('active');
+    navButtons.forEach(b=>{
+      const isMatch = b.dataset.target === target;
+      b.classList.toggle('active', isMatch);
+      if(isMatch) positionPill(b);
+    });
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  navButtons.forEach(btn=>{
+    btn.addEventListener('click', ()=> goTo(btn.dataset.target));
+  });
+
+  window.addEventListener('load', ()=>{
+    positionPill(document.querySelector('nav.links button.active'));
+  });
+  window.addEventListener('resize', ()=>{
+    positionPill(document.querySelector('nav.links button.active'));
+  });
+</script>
+
+</body>
+</html>
